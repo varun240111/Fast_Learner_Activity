@@ -1,0 +1,353 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<title>Diabetes Prediction API — Project Report</title>
+<link href="https://fonts.googleapis.com/css2?family=Source+Serif+4:ital,wght@0,400;0,600;0,700;1,400&family=JetBrains+Mono:wght@400;500&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --blue: #1d4ed8; --light-blue: #eff6ff; --border: #e2e8f0;
+    --text: #1e293b; --muted: #64748b; --bg: #ffffff;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: 'Inter', sans-serif; font-size: 14px; line-height: 1.7;
+    color: var(--text); background: var(--bg);
+    max-width: 860px; margin: 0 auto; padding: 3rem 2.5rem;
+  }
+  h1 { font-family: 'Source Serif 4', serif; font-size: 2.2rem; color: var(--blue); line-height: 1.2; }
+  h2 { font-family: 'Source Serif 4', serif; font-size: 1.3rem; color: var(--blue);
+       border-bottom: 2px solid var(--blue); padding-bottom: .35rem; margin: 2rem 0 1rem; }
+  h3 { font-size: 1rem; font-weight: 600; margin: 1.2rem 0 .5rem; color: var(--text); }
+  p { margin-bottom: .85rem; color: #334155; }
+  ul, ol { padding-left: 1.5rem; margin-bottom: .85rem; }
+  li { margin-bottom: .3rem; color: #334155; }
+
+  .cover {
+    text-align: center; padding: 2rem 0 2.5rem;
+    border-bottom: 3px solid var(--blue); margin-bottom: 2.5rem;
+  }
+  .cover .subtitle { color: var(--muted); font-size: 1rem; margin-top: .5rem; }
+  .meta-grid {
+    display: grid; grid-template-columns: 1fr 1fr;
+    gap: .5rem 2rem; margin-top: 1.5rem;
+    text-align: left; max-width: 480px; margin-left: auto; margin-right: auto;
+  }
+  .meta-row { font-size: .88rem; color: var(--muted); }
+  .meta-row strong { color: var(--text); }
+
+  .info-box {
+    background: var(--light-blue); border: 1px solid #bfdbfe;
+    border-left: 4px solid var(--blue); border-radius: 6px;
+    padding: .9rem 1.1rem; margin: 1rem 0; font-size: .9rem;
+  }
+
+  table {
+    width: 100%; border-collapse: collapse; margin: 1rem 0; font-size: .88rem;
+  }
+  th {
+    background: var(--blue); color: #fff; padding: .6rem .9rem;
+    text-align: left; font-weight: 600;
+  }
+  td { padding: .55rem .9rem; border-bottom: 1px solid var(--border); }
+  tr:nth-child(even) td { background: #f8fafc; }
+
+  .result-grid {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 1rem; margin: 1rem 0;
+  }
+  .result-card {
+    background: var(--light-blue); border: 1px solid #bfdbfe;
+    border-radius: 8px; padding: 1rem; text-align: center;
+  }
+  .result-card .val { font-size: 1.6rem; font-weight: 700; color: var(--blue); line-height: 1; }
+  .result-card .lbl { font-size: .75rem; color: var(--muted); margin-top: .3rem; }
+
+  code, .mono {
+    font-family: 'JetBrains Mono', monospace; font-size: .82rem;
+    background: #f1f5f9; border: 1px solid var(--border);
+    border-radius: 4px; padding: .15rem .4rem;
+  }
+  pre {
+    font-family: 'JetBrains Mono', monospace; font-size: .8rem;
+    background: #0f172a; color: #e2e8f0; border-radius: 8px;
+    padding: 1.1rem 1.3rem; overflow-x: auto; line-height: 1.6;
+    margin: 1rem 0;
+  }
+  .step {
+    display: flex; gap: 1rem; margin-bottom: 1.2rem; align-items: flex-start;
+  }
+  .step-num {
+    background: var(--blue); color: #fff; border-radius: 50%;
+    width: 28px; height: 28px; display: flex; align-items: center;
+    justify-content: center; font-weight: 700; font-size: .85rem;
+    flex-shrink: 0; margin-top: .1rem;
+  }
+
+  .endpoint {
+    display: flex; align-items: center; gap: .75rem; padding: .6rem 0;
+    border-bottom: 1px solid var(--border); font-size: .88rem;
+  }
+  .method {
+    font-size: .72rem; font-weight: 700; padding: .2rem .5rem;
+    border-radius: 4px; min-width: 42px; text-align: center;
+  }
+  .get  { background: #dcfce7; color: #15803d; }
+  .post { background: #dbeafe; color: #1d4ed8; }
+  .ep-path { font-family: 'JetBrains Mono', monospace; color: var(--blue); font-size: .85rem; }
+
+  .tag { display: inline-block; background: #f1f5f9; border: 1px solid var(--border);
+         border-radius: 4px; padding: .15rem .5rem; font-size: .78rem; color: var(--muted);
+         margin: .15rem; }
+
+  footer { margin-top: 3rem; padding-top: 1.5rem; border-top: 2px solid var(--border);
+           text-align: center; color: var(--muted); font-size: .82rem; }
+  @media print {
+    body { padding: 1.5rem; }
+    pre  { background: #f8fafc; color: #1e293b; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Cover -->
+<div class="cover">
+  <h1>Diabetes Prediction API</h1>
+  <p class="subtitle">Machine Learning Project Report — Flask REST API</p>
+  <div class="meta-grid">
+    <div class="meta-row"><strong>Subject:</strong> Machine Learning / Data Science</div>
+    <div class="meta-row"><strong>Dataset:</strong> Pima Indians Diabetes (Kaggle)</div>
+    <div class="meta-row"><strong>Framework:</strong> Flask + Scikit-learn</div>
+    <div class="meta-row"><strong>Language:</strong> Python 3.x</div>
+    <div class="meta-row"><strong>Best Model:</strong> Logistic Regression</div>
+    <div class="meta-row"><strong>AUC Score:</strong> 0.8524</div>
+  </div>
+</div>
+
+<!-- 1. Introduction -->
+<h2>1. Introduction</h2>
+<p>
+  Diabetes mellitus is a chronic metabolic disease affecting over 500 million people worldwide. Early and accurate prediction is critical for timely intervention. This project develops a <strong>REST API</strong> that accepts patient health parameters and returns a diabetes risk assessment using machine learning.
+</p>
+<div class="info-box">
+  <strong>Problem Statement:</strong> Build a diabetes prediction API that accepts patient health information (glucose, BMI, age, etc.) and returns whether the patient is likely to have diabetes, along with probability estimates and risk factor analysis.
+</div>
+
+<!-- 2. Dataset -->
+<h2>2. Dataset Collection</h2>
+<h3>Source</h3>
+<p>
+  <strong>Pima Indians Diabetes Dataset</strong> — available on the UCI Machine Learning Repository and Kaggle (<code>uciml/pima-indians-diabetes-database</code>). Originally collected by the National Institute of Diabetes and Digestive and Kidney Diseases.
+</p>
+<table>
+  <tr><th>Attribute</th><th>Description</th><th>Unit</th><th>Range</th></tr>
+  <tr><td>Pregnancies</td><td>Number of times pregnant</td><td>Count</td><td>0–17</td></tr>
+  <tr><td>Glucose</td><td>Plasma glucose concentration (2-hr OGTT)</td><td>mg/dL</td><td>44–199</td></tr>
+  <tr><td>BloodPressure</td><td>Diastolic blood pressure</td><td>mmHg</td><td>24–122</td></tr>
+  <tr><td>SkinThickness</td><td>Triceps skin fold thickness</td><td>mm</td><td>0–99</td></tr>
+  <tr><td>Insulin</td><td>2-hour serum insulin</td><td>μIU/mL</td><td>0–846</td></tr>
+  <tr><td>BMI</td><td>Body Mass Index</td><td>kg/m²</td><td>18–67</td></tr>
+  <tr><td>DiabetesPedigreeFunction</td><td>Diabetes genetic risk function</td><td>—</td><td>0.08–2.5</td></tr>
+  <tr><td>Age</td><td>Patient age in years</td><td>Years</td><td>21–81</td></tr>
+  <tr><td><strong>Outcome</strong></td><td><strong>Target: 1 = Diabetes, 0 = No Diabetes</strong></td><td>—</td><td>0 / 1</td></tr>
+</table>
+<p><strong>Dataset Statistics:</strong> 768 records | 9 features | 268 positive (34.9%) | 500 negative (65.1%) | No missing values in raw format.</p>
+
+<!-- 3. Preprocessing -->
+<h2>3. Data Preprocessing &amp; Feature Engineering</h2>
+
+<div class="step">
+  <div class="step-num">1</div>
+  <div>
+    <strong>Zero-Value Imputation</strong><br>
+    Physiologically impossible zero values in <code>Glucose</code>, <code>BloodPressure</code>, <code>SkinThickness</code>, <code>Insulin</code>, and <code>BMI</code> were treated as missing values and replaced with the column median. This preserves distribution shape while removing data errors.
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">2</div>
+  <div>
+    <strong>Feature Engineering (5 new features)</strong><br>
+    <ul>
+      <li><code>BMI_Category</code> — Encoded: Underweight(0), Normal(1), Overweight(2), Obese(3)</li>
+      <li><code>Age_Group</code> — Encoded: Young(0), Middle(1), Senior(2), Elderly(3)</li>
+      <li><code>Glucose_BMI</code> — Product interaction: <code>Glucose × BMI / 1000</code></li>
+      <li><code>Insulin_Glucose</code> — Ratio: <code>Insulin / (Glucose + 1)</code></li>
+      <li><code>Preg_Age</code> — Normalized: <code>Pregnancies / (Age + 1)</code></li>
+    </ul>
+  </div>
+</div>
+
+<div class="step">
+  <div class="step-num">3</div>
+  <div>
+    <strong>Train-Test Split &amp; Scaling</strong><br>
+    80/20 stratified split. Applied <code>StandardScaler</code> to all 13 features (fit on training set only, transforms test set to avoid data leakage).
+  </div>
+</div>
+
+<!-- 4. Models -->
+<h2>4. Model Building &amp; Evaluation</h2>
+<p>Four classifiers were trained and compared using 5-fold stratified cross-validation:</p>
+
+<table>
+  <tr><th>Model</th><th>Accuracy</th><th>ROC-AUC</th><th>F1-Score</th><th>CV AUC</th></tr>
+  <tr><td><strong>Logistic Regression ★</strong></td><td><strong>76.6%</strong></td><td><strong>0.8524</strong></td><td>0.617</td><td>0.886 ± 0.012</td></tr>
+  <tr><td>Random Forest</td><td>78.6%</td><td>0.850</td><td>0.630</td><td>0.864 ± 0.016</td></tr>
+  <tr><td>Gradient Boosting</td><td>76.0%</td><td>0.815</td><td>0.603</td><td>0.842 ± 0.026</td></tr>
+  <tr><td>SVM (RBF)</td><td>77.9%</td><td>0.815</td><td>0.616</td><td>0.868 ± 0.014</td></tr>
+</table>
+
+<div class="result-grid">
+  <div class="result-card"><div class="val">76.6%</div><div class="lbl">Accuracy</div></div>
+  <div class="result-card"><div class="val">0.852</div><div class="lbl">ROC-AUC</div></div>
+  <div class="result-card"><div class="val">0.617</div><div class="lbl">F1-Score</div></div>
+  <div class="result-card"><div class="val">0.886</div><div class="lbl">CV AUC (5-fold)</div></div>
+</div>
+
+<h3>Selection Rationale</h3>
+<p>
+  <strong>Logistic Regression</strong> was selected as the best model based on highest ROC-AUC (0.8524) and most stable cross-validation performance (lowest standard deviation). In medical contexts, AUC is preferred over accuracy because it accounts for class imbalance and threshold sensitivity.
+</p>
+
+<h3>Classification Report (Test Set)</h3>
+<pre>              precision    recall  f1-score   support
+
+ No Diabetes       0.78      0.89      0.83       100
+    Diabetes       0.72      0.54      0.62        54
+
+    accuracy                           0.77       154
+   macro avg       0.75      0.71      0.72       154
+weighted avg       0.76      0.77      0.76       154</pre>
+
+<!-- 5. API -->
+<h2>5. Flask API Development</h2>
+
+<h3>Project Structure</h3>
+<pre>diabetes_prediction/
+├── app.py                    ← Flask application (main entry point)
+├── requirements.txt          ← Python dependencies
+├── model/
+│   ├── train_model.py        ← Model training script
+│   ├── diabetes_model.pkl    ← Saved best model
+│   ├── scaler.pkl            ← Fitted StandardScaler
+│   ├── feature_cols.pkl      ← Feature column names
+│   ├── model_summary.json    ← Performance metrics
+│   └── output/               ← Evaluation plots (PNG)
+└── templates/
+    └── index.html            ← Web UI (embedded in Flask)</pre>
+
+<h3>API Endpoints</h3>
+<div class="endpoint"><span class="method get">GET</span><span class="ep-path">/</span><span>Interactive Web UI with prediction form and charts</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="ep-path">/health</span><span>Returns API status and model version</span></div>
+<div class="endpoint"><span class="method get">GET</span><span class="ep-path">/model-info</span><span>Returns model metadata, accuracy metrics, feature list</span></div>
+<div class="endpoint"><span class="method post">POST</span><span class="ep-path">/predict</span><span>Main prediction endpoint — accepts JSON, returns risk assessment</span></div>
+
+<h3>Sample API Request / Response</h3>
+<pre><span style="color:#94a3b8"># Request</span>
+POST /predict
+Content-Type: application/json
+
+{
+  "pregnancies": 6,
+  "glucose": 148,
+  "blood_pressure": 72,
+  "skin_thickness": 35,
+  "insulin": 0,
+  "bmi": 33.6,
+  "diabetes_pedigree_function": 0.627,
+  "age": 50
+}
+
+<span style="color:#94a3b8"># Response</span>
+{
+  "prediction": 1,
+  "label": "Diabetes",
+  "probability": {
+    "no_diabetes": 0.2841,
+    "diabetes": 0.7159
+  },
+  "risk_level": "High",
+  "risk_factors": [
+    "High glucose level (≥140 mg/dL)",
+    "Obese BMI (33.6 ≥ 30)",
+    "Age ≥ 45 (50 years)"
+  ],
+  "recommendation": "Seek immediate medical consultation. Comprehensive diabetes screening advised."
+}</pre>
+
+<!-- 6. Deployment -->
+<h2>6. Deployment</h2>
+
+<h3>Running the Application</h3>
+<pre><span style="color:#94a3b8"># Step 1: Install dependencies</span>
+pip install -r requirements.txt
+
+<span style="color:#94a3b8"># Step 2: Train the model</span>
+cd model
+python train_model.py
+
+<span style="color:#94a3b8"># Step 3: Start Flask server</span>
+cd ..
+python app.py
+<span style="color:#94a3b8"># Server running at http://0.0.0.0:5000</span></pre>
+
+<h3>Technologies Used</h3>
+<div>
+  <span class="tag">Python 3.x</span>
+  <span class="tag">Flask 2.3</span>
+  <span class="tag">Scikit-learn 1.3</span>
+  <span class="tag">Pandas 2.0</span>
+  <span class="tag">NumPy</span>
+  <span class="tag">Matplotlib</span>
+  <span class="tag">Seaborn</span>
+  <span class="tag">Joblib</span>
+  <span class="tag">HTML5 / CSS3</span>
+  <span class="tag">Vanilla JS</span>
+</div>
+
+<!-- 7. Analysis -->
+<h2>7. Result Analysis</h2>
+
+<h3>Key Findings</h3>
+<ul>
+  <li><strong>Glucose</strong> is the single strongest predictor of diabetes (highest feature importance)</li>
+  <li><strong>BMI</strong> and <strong>Age</strong> are secondary risk factors with strong predictive power</li>
+  <li><strong>DiabetesPedigreeFunction</strong> captures family history risk effectively</li>
+  <li>Engineered features (<code>Glucose_BMI</code>, <code>Insulin_Glucose</code>) improved AUC by ~2%</li>
+  <li>The model correctly identifies 89% of true non-diabetic cases (high specificity)</li>
+  <li>Recall for diabetic cases is 54% — there is room for improvement with more data</li>
+</ul>
+
+<h3>Limitations</h3>
+<ul>
+  <li>Dataset limited to Pima Indian women aged 21+; may not generalize to all populations</li>
+  <li>Class imbalance (65% vs 35%) affects model recall for diabetic class</li>
+  <li>Insulin and SkinThickness had many zero values requiring imputation</li>
+</ul>
+
+<h3>Future Improvements</h3>
+<ul>
+  <li>Use larger, more diverse datasets (e.g., NHANES, Diabetes Health Indicators Dataset)</li>
+  <li>Apply SMOTE/oversampling to handle class imbalance</li>
+  <li>Deploy to cloud (AWS/GCP/Render) with Docker containerization</li>
+  <li>Add patient authentication and prediction history logging</li>
+  <li>Implement model retraining pipeline with new data</li>
+</ul>
+
+<!-- 8. Conclusion -->
+<h2>8. Conclusion</h2>
+<p>
+  A complete end-to-end Diabetes Prediction API was successfully developed. The system includes data preprocessing with 5 engineered features, training and comparison of 4 ML classifiers, and deployment as a Flask REST API with an interactive web interface.
+</p>
+<p>
+  The <strong>Logistic Regression model</strong> achieved the highest ROC-AUC of <strong>0.8524</strong> with stable 5-fold cross-validation performance (0.886 ± 0.012), making it the best candidate for clinical screening support. The API returns not just a binary prediction, but also probability scores, risk level categorization, and specific risk factor flags — making it clinically interpretable.
+</p>
+
+<footer>
+  Diabetes Prediction API — Machine Learning Project<br>
+  Built with Flask · Scikit-learn · Pima Indians Diabetes Dataset
+</footer>
+
+</body>
+</html>

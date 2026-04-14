@@ -1,0 +1,22 @@
+{
+  "best_model": "Logistic Regression",
+  "accuracy": 0.7662,
+  "roc_auc": 0.8524,
+  "f1_score": 0.617,
+  "cv_auc": 0.8858,
+  "features": [
+    "Pregnancies",
+    "Glucose",
+    "BloodPressure",
+    "SkinThickness",
+    "Insulin",
+    "BMI",
+    "DiabetesPedigreeFunction",
+    "Age",
+    "BMI_Category",
+    "Age_Group",
+    "Glucose_BMI",
+    "Insulin_Glucose",
+    "Preg_Age"
+  ]
+}
